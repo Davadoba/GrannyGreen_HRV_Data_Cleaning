@@ -5,6 +5,14 @@
     - In my file structure I placed it in a folder called /unofficial-data-files in the root directory. This keeps respiratory data separate from emotibit data. The code assumes this file structure.
 
 ### Important Notes
-- This Emotibit data was from the arm.
+- This Emotibit data(Case Study 2.1) was from the arm. The paper I used for the PPG quality control rules also placed their emotibits on the arm.
 - We are deriving heartbeat data from PPG-Green, as we did not have the Polar H10 belt when this participant did the study.
-- Post-processed data gets saved to a folder in the root called "processsed-data"
+
+### CURRENT ISSUES
+- It is not yet fully reusable on other case studies. Reasons why are:
+    - Future case studies will have Polar ECG data
+    - Other case studies might not have respiration data(this one only has it unofficially)
+    - The current PPG-Peak-Detection protocol makes sense with emotibit arm placement, but other case studies use the wrist.
+    - The movement drop thresholds are based on burst movement, but for a participant who moved more(fidgiting and whatnot), we might need to reconsider
+    - Some cross-check cells in ppg-peak-detection may crash on other case studies, but we also need to evaluate which cross checks we actually are going to stick with. 
+    - See /human-docs/reusability.md for a more detailed description.
