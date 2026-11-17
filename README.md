@@ -1,3 +1,13 @@
+## Summary
+Heart-rate variability research depends on clean heartbeat data, but wrist- and arm-worn PPG sensors are easily corrupted by movement and breathing. This repo documents the data-cleaning and quality-control protocol I designed for the Granny Green study at UCSD's XR Lab. It validates each window of PPG-green data from an EmotiBit sensor against:
+- **Respiration**: Using 9-24 breaths/min window as recommended by Laborde et al.(2017)
+- **Participant movement**: burst-movement detection to drop motion-corrupted windows
+- **Published QC thresholds**: N/A - Currently in v0 of cleaning/QC protocol
+
+**Current Result:** 34.5% of intervals dropped, largely due to 0-values in the respiration measurements, indicating that there were a significant number of windows in which respiration belt was not tight enough(and the green light was not on).
+
+The rest of this README is internal documentation for the lab's data-cleaning team.
+
 ### Where To Find The Data Files
 - Case Study 2.1 Data Files: Google drive link under my name in the "Assigned Data Files" tab on the main Data Cleaning team google sheets
 - Respiratory Data File: In the google drive under /03_RA TEAM & Training/Practice Data/Case Study 1/Respiratory/
