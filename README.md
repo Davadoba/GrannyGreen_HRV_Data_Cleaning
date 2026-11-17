@@ -4,7 +4,7 @@ Heart-rate variability research depends on clean heartbeat data, but wrist- and 
 - **Participant movement**: burst-movement detection to drop motion-corrupted windows
 - **Published QC thresholds**: N/A - Currently in v0 of cleaning/QC protocol
 
-**Current Result:** 34.5% of intervals dropped, largely due to 0-values in the respiration measurements, indicating that there were a significant number of windows in which respiration belt was not tight enough(and the green light was not on).
+**Current Result:** 34.5% of intervals dropped, largely due to 0-values in the respiration measurements, indicating that there were a significant number of windows in which respiration belt was not tight enough(the green light on the vernier respiratory belt was not on the entire time).
 
 The rest of this README is internal documentation for the lab's data-cleaning team.
 
