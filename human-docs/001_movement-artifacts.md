@@ -16,7 +16,7 @@ Arm movement corrupts the optical pulse signal that heartbeats are detected from
 | In | `data-files/2.1_G1_biometrics.csv` | Phase markers |
 | **Out** | `processed-data/2.1_G1_movement_mask.csv` | One row per motion sample (25 Hz): `LocalTimestamp`, `EmotiBitTimestamp`, `keep` |
 
-The mask is used by [999](999_hrv-cleaning.md). [004](004_ppg-peak-detection.md) also reads it for a cross-check.
+The mask is used by [999](999_hrv-cleaning.md).
 
 ## Assumptions & Choices
 

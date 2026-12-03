@@ -33,10 +33,10 @@ Each of these notebooks produces a **mask**: a file that marks every moment of t
 
 ```
  EmotiBit accelerometer + gyroscope ──► 001 ──► 2.1_G1_movement_mask.csv ───────┐
-                                                     │                          │
+                                                                                │
  Respiration belt ──────────────────► 002 ──► 2.1_G1_respiratory_mask.csv ──────┤
-                                                     │ (cross-check only)       │
- EmotiBit PPG Green ────────────────► 004 ◄──────────┘                          ├──► 999 ──► 2.1_G1_hrv_clean.csv
+                                                                                │
+ EmotiBit PPG Green ────────────────► 004                                       ├──► 999 ──► 2.1_G1_hrv_clean.csv
                                        ├──► 2.1_G1_ppg_beats.csv  (the beats) ──┤
                                        └──► 2.1_G1_ppg_peak_mask.csv ───────────┘
 

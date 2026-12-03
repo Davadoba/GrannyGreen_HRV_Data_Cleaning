@@ -17,10 +17,9 @@ It replaces the discarded `discarded/003_IBI-filtering.ipynb`, which applied the
 | | File | Contents |
 |---|---|---|
 | In | `data-files/2.1_G1_ground_truth_PG.csv` | PPG Green: the signal beats are detected from |
-| In | `data-files/2.1_G1_ground_truth_PI.csv`, `_PR.csv` | PPG Infrared and Red: cross-checks only |
+| In | `data-files/2.1_G1_ground_truth_PI.csv` | PPG Infrared: Cross-Check 3 only |
 | In | `data-files/2.1_G1_ground_truth_BI.csv` | The device's own beat intervals: cross-checks only |
 | In | `data-files/2.1_G1_biometrics.csv` | Phase markers |
-| In | `processed-data/2.1_G1_movement_mask.csv` | From [001](001_movement-artifacts.md): cross-check only |
 | **Out** | `processed-data/2.1_G1_ppg_beats.csv` | One row per beat: `LocalTimestamp`, `EmotiBitTimestamp`, `PPI` (ms) |
 | **Out** | `processed-data/2.1_G1_ppg_peak_mask.csv` | One row per 10 s window: each check's value and pass/fail, `ppg_quality`, `keep` |
 
@@ -46,9 +45,9 @@ Both outputs are used by [999](999_hrv-cleaning.md).
 
 ## Assumptions
 
-1. **PPG Green is used alone**, although the paper averaged all three colours. The paper says green is best suited to HRV, and it's this project's main channel. Cross-Check 5 shows how much the choice matters.
+1. **PPG Green is used alone**, although the paper averaged all three colours. The paper says green is best suited to HRV, and it's this project's main channel.
 2. **The signal is resampled onto an even 100 Hz grid.** NeuroKit assumes even spacing. The real rate is 99.57 Hz, and treating it as exactly 100 Hz would drift by 22 s by the end of the session.
-3. **NeuroKit's `langevin2021` cleaning is the paper's cleaning step.** NeuroKit's documentation cites this paper. The notebook uses NeuroKit 0.3.0, and the paper used 0.2.10.
+3. **NeuroKit's `langevin2021` cleaning is the paper's cleaning step.** NeuroKit's documentation cites this paper. The notebook uses NeuroKit 0.3.0, and the paper used 0.2.10. The 0.86 shape threshold was set with this filter, so the two are kept together: a different filter would need a new threshold from a source.
 4. **Artifact correction is off.** The paper doesn't describe any, and correcting beats before the checks would hide the failures the checks are meant to catch.
 5. **Each interval ends at its beat's timestamp**, as the device's `BI` rows do. The first peak has no interval, so 6,333 peaks give 6,332 beats.
 6. **Windows run back to back from the first PPG sample.**
@@ -107,26 +106,21 @@ Runs all four checks on every 10 s window.
 The ratio threshold matters little. Tightening the shape threshold matters more.
 
 ### 5. Cross-Checks
-Six tests of whether the derived beats can be trusted more than the device's:
+Three tests of whether the derived beats and the checks can be trusted:
 
 | Cross-check | What it tests | Result |
 |---|---|---|
-| **1. Device beats through the same checks** | Is the device's detection worse? | The device passes the first three checks in **31.4%** of windows, against 93.1% for derived beats. 304 windows pass for derived beats but fail on the device's; only 1 goes the other way. |
-| **2. Heart rate without peak detection** | Are derived beats double-counting? Heart rate is estimated from the strongest frequency in the signal, with no beat detection. | Derived heart rate is within 5 BPM in **83.7%** of windows. The device's is within 5 BPM in 37.5%, and more than 10 BPM *too low* in 45.8% (never too high). Derived beats are off by more than 10 BPM in only 0.8% of windows each way, so they aren't double-counting. |
-| **3. Inspecting the waveform** | Does the signal look right by eye? | Early in the session, the waveform has secondary bumps between peaks (27 derived peaks vs 5 device beats in 20 s). In a good stretch, the pulses are clear and both sources count 23 beats. |
-| **4. Do device beats line up with derived peaks?** | Is the device finding the same beats with a delay? | No. Without a shift, 5.5% of device beats are within 50 ms of a derived peak. The best shift only reaches 36.3% (chance: 12.5%). Where both agree on the count, the offset is a median 0.216 s, with a wide spread (SD 0.361 s). |
-| **5. Other colours & cleaning settings** | Does the choice of green, or of filter, change the result? | All four checks pass in 91.0% of windows for green, 92.1% for infrared, 88.6% for the average of all three (the paper's signal) and 38.1% for red. Green with NeuroKit's default wider filter passes only **23.0%**. |
-| **5b. Negative control** | Does the filter make *anything* look like a pulse? | White noise passes **0.2%**, and green with its timing scrambled passes **11.2%**, against 91.0% for the real signal. Median shape score: real 0.944, noise 0.801, scrambled 0.783. |
-| **6. RMSSD agreement** | Do sources agree on RMSSD in passing windows? | Green vs infrared (same heartbeats): medians 79.9 vs 50.5 ms, **correlation 0.20**. Green vs device: correlation 0.21. |
+| **1. Heart rate without peak detection** | Which source's heart rate is right, and are derived beats double-counting? Heart rate is estimated from the strongest frequency in the signal, with no beat detection. | Derived heart rate is within 5 BPM in **83.7%** of windows. The device's is within 5 BPM in 37.5%, and more than 10 BPM *too low* in 45.8% (never too high). Derived beats are off by more than 10 BPM in only 0.8% of windows each way, so they aren't double-counting. |
+| **2. Negative control** | Does the filter make *anything* look like a pulse? | White noise passes **0.2%**, and green with its timing scrambled passes **11.2%**, against 91.0% for the real signal. Median shape score: real 0.944, noise 0.801, scrambled 0.783. |
+| **3. RMSSD agreement** | Do sources agree on RMSSD in passing windows? | Green vs infrared (same heartbeats): medians 79.9 vs 50.5 ms, **correlation 0.20**. Green vs device: correlation 0.21. |
 
-### 6. Attaching Phases, Movement Cross-Check, Quality Over Time & By Phase
-- **Movement:** 42 of the 46 failing windows contain no movement burst, and 8 of the 12 windows with a burst still pass.
-- **Over time:** only the first 10 minutes are poor.
+### 6. Attaching Phases, Quality Over Time & By Phase
+- **Over time:** only the first 10 minutes are poor, and the shape score is lowest there.
 
-  | Minutes | Windows Acceptable |
-  |---|---|
-  | 0–10 | 40.0% |
-  | Every later 10-minute block | at least 93.3% |
+  | Minutes | Windows Acceptable | Median shape score |
+  |---|---|---|
+  | 0–10 | 40.0% | 0.84 |
+  | Every later 10-minute block | at least 93.3% | at least 0.93 |
 - **By phase** (sub-phases grouped under their parent):
 
   | Phase | Windows Acceptable |
@@ -144,15 +138,13 @@ Saves the beat table and the window mask. **Result:** 463 of 509 windows kept, c
 
 | Conclusion | Reasoning |
 |---|---|
-| **Derived beats replace the device's `BI` for HRV.** | They pass the checks far more often (91.0% with four checks vs 31.4% with three). Their heart rate agrees with an independent estimate where the device's doesn't. The device's heart rate is only ever too *low*, which is what missed beats cause. The negative control shows the higher pass rate isn't just the filter making everything look regular. |
+| **Derived beats replace the device's `BI` for HRV.** | They have almost no long intervals (0.0% over 1.5 s vs 9.6% for the device). Their heart rate agrees with an independent estimate where the device's doesn't. The device's heart rate is only ever too *low*, which is what missed beats cause. The negative control shows their high pass rate isn't just the filter making everything look regular. |
 | **These beats are more plausible, not proven true.** | There is no ECG. The cross-checks use the same signal or participant, so they show the device is worse without proving the derived beats are accurate. |
 | **Heart rate can be used with confidence. RMSSD is low confidence.** | The source found excellent heart-rate agreement but insufficient RMSSD agreement in windows passing these checks. This data shows the same pattern: green and infrared see the same heartbeats yet their RMSSD correlates at only 0.20. Passing the checks is necessary for trusting HRV, but not enough. |
-| **The first ~10 minutes have a real signal problem.** | 40% are Acceptable there and at least 93% afterwards. The shape score is lowest there, and the waveform plot shows the irregular pulses. Movement isn't the cause, since no window before `sart_2` contains a burst. The data doesn't show what the cause is. |
+| **The first ~10 minutes have a real signal problem.** | 40% are Acceptable there and at least 93% afterwards. The shape score is lowest there (0.84 vs at least 0.93), so the pulse shape itself is poor, not just the intervals. The data doesn't show what the cause is. |
 | **A pass is good evidence, not a guarantee.** | Scrambled green, which has no real beats, still passes 11.2% of the time. The checks are a filter that removes most bad data, not proof that a window is good. |
-| **The 0.86 shape threshold only makes sense with the paper's filter.** | With NeuroKit's wider default filter, the four-check pass rate falls from 91.0% to 23.0%, while the first three checks stay at 86.8%. Changing the filter would need a new threshold from a source. |
 
 ## Still Open
 
-- **Why the device's beats don't line up with derived peaks** (Cross-Check 4). The documentation doesn't say how the device detects beats or which colour it uses.
-- **Whether green or infrared gives the more accurate RMSSD.** Their pass rates are similar, and only an ECG could settle it.
+- **Whether green or infrared gives the more accurate RMSSD.** Only an ECG could settle it.
 - **Sensor location.** The source used the inner upper arm. This study also used the arm, but whether it was the same spot hasn't been confirmed, and the source's results may not carry over to a different placement.

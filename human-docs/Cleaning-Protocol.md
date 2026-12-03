@@ -44,13 +44,13 @@ Only the respiration rule has a Shaky level. The movement and pulse-quality rule
 Each beat's interval (`PPI`, in ms) is the time since the previous peak.
 
 **Why not use the device's beats:**
-- The device's beats pass the published quality checks in only **31.4%** of 10 s windows. The re-detected beats pass in **91.0%**.
+- The device's beats have far more long intervals: **9.6%** are over 1.5 s, against **0.0%** for the re-detected beats.
 - The device's heart rate is more than 10 BPM *too low* in 45.8% of windows, compared with an estimate that uses no beat detection at all. It is never more than 10 BPM too high. That one-sided error is the signature of **missed beats**.
 - The re-detected beats agree with that independent estimate within 5 BPM in 83.7% of windows. The device's beats agree in 37.5%.
 
 **Caveat:** there's no ECG in this study, so the re-detected beats are *more plausible*, not proven correct.
 
-*Evidence: [004](004_ppg-peak-detection.md), Cross-Checks 1 and 2. The first attempt, which applied the checks to the device's own beats, is described under [Discarded Approaches](#discarded-approaches).*
+*Evidence: [004](004_ppg-peak-detection.md), "Building The Beat Table" and Cross-Check 1. The first attempt, which applied the checks to the device's own beats, is described under [Discarded Approaches](#discarded-approaches).*
 
 ---
 
@@ -167,8 +167,7 @@ A window's intervals include the one that runs across the window's end, so a gap
   | `biometric_baseline` | 25% |
   | `ser_baseline` | 59% |
 
-  The waveform there is genuinely irregular, and movement isn't the cause.
-- **Movement explains few failures:** 42 of the 46 failed windows contain no movement burst.
+  The pulse shape is worst there (median shape score 0.84, against at least 0.93 in every later block).
 
 **How much to trust a pass:**
 - *Negative control.* Signals with no heartbeat at all rarely pass:
@@ -180,14 +179,14 @@ A window's intervals include the one that runs across the window's end, so a gap
 
   A pass is good evidence of a clean pulse, but not a guarantee.
 - *Thresholds.* Moving the ratio threshold between 2.0 and 3.0 changes the pass rate by only 2 percentage points (90.4% to 92.3%). Tightening the shape threshold to 0.90 drops it to 82.1%.
-- *The 0.86 shape threshold is tied to the filter.* With NeuroKit's default, wider filter (0.5–8 Hz), only 23.0% of windows pass. If the filter ever changes, the threshold needs a new source.
+- *The 0.86 shape threshold is tied to the filter.* It was set with the study's 0.7–3.5 Hz filter. If the filter ever changes, the threshold needs a new source.
 
 **What this rule can't guarantee: RMSSD accuracy.**
 - The validation study found that heart rate from PPG agreed excellently with ECG, but RMSSD agreed *insufficiently*, even in windows that passed these same checks.
 - This data shows the same pattern. Green and infrared light record the same heartbeats, yet their RMSSD values correlate at only 0.20 across passing windows.
 - **Heart rate from kept data can be used with confidence. RMSSD should be treated as low confidence.**
 
-**Status:** all thresholds are from the source. The study used the average of three light colours, and green alone is used here because it's the recommended HRV channel. Infrared gives a similar pass rate (92.1%).
+**Status:** all thresholds are from the source. The study used the average of three light colours, and green alone is used here because it's the recommended HRV channel.
 
 **Outputs:**
 - `processed-data/2.1_G1_ppg_beats.csv`: one row per beat with `LocalTimestamp`, `EmotiBitTimestamp` and `PPI`.

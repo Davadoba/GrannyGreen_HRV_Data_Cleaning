@@ -24,5 +24,4 @@ The rest of this README is internal documentation for the lab's data-cleaning te
     - Other case studies might not have respiration data(this one only has it unofficially)
     - The current PPG-Peak-Detection protocol makes sense with emotibit arm placement, but other case studies use the wrist.
     - The movement drop thresholds are based on burst movement, but for a participant who moved more(fidgiting and whatnot), we might need to reconsider
-    - Some cross-check cells in ppg-peak-detection may crash on other case studies, but we also need to evaluate which cross checks we actually are going to stick with. 
     - See /human-docs/reusability.md for a more detailed description.

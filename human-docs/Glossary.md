@@ -9,8 +9,8 @@ Plain-language definitions of the terms used in these docs and the notebooks. Th
 | **HRV** (heart-rate variability) | How much the time between heartbeats varies from beat to beat. It's the measure this project is preparing data for. |
 | **PPG** (photoplethysmography) | An optical pulse sensor. It shines light into the skin and measures how much comes back, which rises and falls with each heartbeat as blood pulses through the tissue. The EmotiBit has three light colours: |
 | &nbsp;&nbsp;**PPG Green** (`PG`) | Shallow penetration. The best suited to heart rate and HRV, and the least affected by movement. **This project's main HRV channel.** |
-| &nbsp;&nbsp;**PPG Infrared** (`PI`) | Deep penetration, and less affected by skin tone. Picks up more noise from deeper tissue and from movement. Only used for cross-checks here. |
-| &nbsp;&nbsp;**PPG Red** (`PR`) | Moderate penetration. More affected by ambient light and movement. Only used for cross-checks here. |
+| &nbsp;&nbsp;**PPG Infrared** (`PI`) | Deep penetration, and less affected by skin tone. Picks up more noise from deeper tissue and from movement. Only used for one cross-check here (RMSSD agreement). |
+| &nbsp;&nbsp;**PPG Red** (`PR`) | Moderate penetration. More affected by ambient light and movement. Not used here. |
 | **Peak** | The highest point of one pulse wave in the PPG signal. One peak = one heartbeat. |
 | **PPI** (peak-to-peak interval) | The time in ms from the previous peak to this one, i.e. one beat-to-beat interval. These are the intervals HRV is calculated from in this project. |
 | **BI** (beat interval) | The EmotiBit's *own* beat-to-beat intervals, calculated on the device. **Not used for HRV** here, because it misses many beats in this recording. |
