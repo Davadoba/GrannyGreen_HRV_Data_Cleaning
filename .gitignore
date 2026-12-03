@@ -2,3 +2,4 @@
 /data-files/*
 /processed-data/*
 /unofficial-data-files/*
+/.venv
